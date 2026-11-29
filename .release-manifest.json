@@ -1,12 +1,12 @@
 {
   "target": "cli",
   "repo": "gustawdaniel/brain-cli",
-  "monorepo_sha": "f242b6f246ab848f7d7370e38f5c5fac6057effc",
-  "monorepo_tag": "v2026.11.14",
-  "monorepo_ref": "v2026.11.14",
-  "timestamp": "2026-11-29T08:25:34.227915+00:00",
-  "files_count": 24,
-  "total_size_bytes": 96188,
+  "monorepo_sha": "ec6ed2868ae21807a02cbfa4caf8e3050d6ae2cd",
+  "monorepo_tag": "v2026.11.15",
+  "monorepo_ref": "v2026.11.15",
+  "timestamp": "2026-11-29T09:11:21.680969+00:00",
+  "files_count": 25,
+  "total_size_bytes": 104812,
   "files": [
     {
       "path": "AGENTS.md",
@@ -40,8 +40,8 @@
     },
     {
       "path": "config.go",
-      "size": 3501,
-      "sha256": "8bafac75026c95413f6a82a7dfda5b403420b13f007fd3a166edf8b87e36d76d"
+      "size": 3869,
+      "sha256": "5f829446c3b19bc131135b7e5e96ce25a3147622a8c3396e0d6471a011ce9af8"
     },
     {
       "path": "done.go",
@@ -65,13 +65,13 @@
     },
     {
       "path": "infra_render.go",
-      "size": 11514,
-      "sha256": "20b20b87febad75e70b4335ae6e7a576573d61303ec65d432f41a2831a74ce96"
+      "size": 11751,
+      "sha256": "d42f5adde83a2a3a2fbc15c09a513854ce71f8bfe382ed999686644659175bd3"
     },
     {
       "path": "infra_site.go",
-      "size": 5136,
-      "sha256": "708c25bb7143fd089c604fe6fc0adaf6114d0c73dfee066aa689b8f7d344de88"
+      "size": 5166,
+      "sha256": "e7582cb6bd1cb28dc91f60268dc62b3104237bd5542fa19456cd2f3504659713"
     },
     {
       "path": "infra_sources.go",
@@ -85,13 +85,13 @@
     },
     {
       "path": "main.go",
-      "size": 7166,
-      "sha256": "1387d2a0a463b8d74db64a11e85b24bfcfd2ff14f99fd9a37eb83221fb3f1117"
+      "size": 7451,
+      "sha256": "0dff98368a5c3aae1048abca2a7e4f81b13a7062d771ac82c342233e360c5988"
     },
     {
       "path": "misc.go",
-      "size": 1756,
-      "sha256": "988eeac07e79688af726e7c34d9241bd416eb1302fc8ba99c0052ac7b11aa619"
+      "size": 7732,
+      "sha256": "376814b7448e1362e16930be7b27379f04d89482790631d70381518cdca79da2"
     },
     {
       "path": "projects.go",
@@ -100,8 +100,8 @@
     },
     {
       "path": "secrets.go",
-      "size": 9296,
-      "sha256": "df48d1d844151a579c2de915281b802d1ffea9b32f4f40d4e73ee824f46959e0"
+      "size": 9598,
+      "sha256": "d4a6b408476fc60147d13d741eca7dd12136be74d018ce8c15fee64b6b38551b"
     },
     {
       "path": "secrets_test.go",
@@ -125,8 +125,13 @@
     },
     {
       "path": "upgrade.go",
-      "size": 1152,
-      "sha256": "3664d882b92b7ea55ed8789f691bc3f0f4be603b173ce4ad586cce19475e74a0"
+      "size": 1233,
+      "sha256": "511ef58174cc22472d7b4299c5549257d52d2298f6a9067eb6db28d6cef7e222"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "size": 1345,
+      "sha256": "719c187389fa9a37678151d1342ee5ddcfd8583a6130b81162077718b43e994a"
     }
   ]
 }

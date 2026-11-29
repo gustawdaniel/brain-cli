@@ -141,8 +141,12 @@ func buildHostBinaries(root, dir string) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
+	version := "dev"
+	if out, err := exec.Command("git", "-C", root, "describe", "--tags", "--always", "--dirty").Output(); err == nil {
+		version = strings.TrimPrefix(strings.TrimSpace(string(out)), "v")
+	}
 	for _, arch := range []string{"amd64", "arm64"} {
-		cmd := exec.Command("go", "build", "-ldflags=-s -w", "-o", filepath.Join(dir, "brain-linux-"+arch), ".")
+		cmd := exec.Command("go", "build", "-ldflags=-s -w -X main.CurrentVersion="+version, "-o", filepath.Join(dir, "brain-linux-"+arch), ".")
 		cmd.Dir = filepath.Join(root, "cmd", "brain")
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOOS=linux", "GOARCH="+arch)
 		if b, err := cmd.CombinedOutput(); err != nil {

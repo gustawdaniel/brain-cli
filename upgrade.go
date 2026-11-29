@@ -5,7 +5,8 @@ import (
 	"os"
 )
 
-const CurrentVersion = "2026.11.1"
+// CurrentVersion ustawia CI z tagu wydania: -ldflags "-X main.CurrentVersion=<wersja>".
+var CurrentVersion = "dev"
 
 // Aktualizacje u klientów (serwer, migracje, agenci, wtyczka, CLI, aplikacja
 // mobilna) nie są jeszcze zaimplementowane — plan żyje w prywatnej roadmapie

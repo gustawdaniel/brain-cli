@@ -94,7 +94,7 @@ func runSecretsLocal(dir, action, key string, in io.Reader, out io.Writer) error
 			fmt.Fprintf(out, "%s już jest, bez zmian\n", key)
 			return nil
 		}
-		buf := make([]byte, 32)
+		buf := make([]byte, 48)
 		if _, err := rand.Read(buf); err != nil {
 			return err
 		}
@@ -175,11 +175,21 @@ func writeSecretFile(dir, path string, value []byte) error {
 func applySecrets(out io.Writer) error {
 	script := os.Getenv("BRAIN_APPS_PROVISION")
 	if script == "" {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return nil
+		if home, err := os.UserHomeDir(); err == nil {
+			script = filepath.Join(home, "brain", "apps", "provision.sh")
 		}
-		script = filepath.Join(home, "brain", "apps", "provision.sh")
+		if _, err := os.Stat(script); err != nil {
+			for _, candidate := range []string{
+				"/root/brain/apps/provision.sh",
+				"/home/debian/brain/apps/provision.sh",
+				"/home/ubuntu/brain/apps/provision.sh",
+			} {
+				if _, err := os.Stat(candidate); err == nil {
+					script = candidate
+					break
+				}
+			}
+		}
 	}
 	if _, err := os.Stat(script); err != nil {
 		fmt.Fprintf(out, "uwaga: brak %s — klucz zadziała po najbliższym provisioningu apps\n", script)

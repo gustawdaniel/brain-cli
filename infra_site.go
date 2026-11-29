@@ -13,7 +13,8 @@ import (
 // Site is sites/<name>/site.yaml: everything that differs between installations.
 // Secrets never live here: they are generated or entered on the host (brain secrets).
 type Site struct {
-	Site string `yaml:"site"`
+	Site  string `yaml:"site"`
+	Owner string `yaml:"owner"`
 	Host struct {
 		TailnetName string `yaml:"tailnet_name"`
 		Address     string `yaml:"address"` // how to reach the host when not (yet) in the tailnet

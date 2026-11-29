@@ -57,6 +57,8 @@ func initConfig() {
 
 	cfg.Candidates = []string{
 		cfg.BrainURL,
+		"http://10.50.0.20",
+		"http://127.0.0.1",
 	}
 	if tailnet := os.Getenv("BRAIN_TAILNET"); tailnet != "" {
 		cfg.Candidates = append(cfg.Candidates, fmt.Sprintf("http://%s.%s.ts.net", cfg.BrainHost, tailnet))
@@ -115,11 +117,24 @@ func findRepoRoot() (string, error) {
 		}
 		dir = parent
 	}
-	// Fallback to standard location
+	// Fallback to standard locations
 	home, _ := os.UserHomeDir()
-	candidate := filepath.Join(home, "pro", "brain")
-	if st, err := os.Stat(candidate); err == nil && st.IsDir() {
-		return candidate, nil
+	candidates := []string{
+		filepath.Join(home, "pro", "brain"),
+		filepath.Join(home, "brain"),
+		filepath.Join(home, "doc"),
+	}
+	for _, cand := range candidates {
+		if st, err := os.Stat(cand); err == nil && st.IsDir() {
+			if _, err := os.Stat(filepath.Join(cand, "config", "projects.yaml")); err == nil {
+				return cand, nil
+			}
+		}
+	}
+	for _, cand := range candidates {
+		if st, err := os.Stat(cand); err == nil && st.IsDir() {
+			return cand, nil
+		}
 	}
 	return "", fmt.Errorf("could not find brain repo root")
 }

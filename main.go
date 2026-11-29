@@ -22,13 +22,14 @@ Główne polecenia użytkownika:
   inbox, in      [tekst...]            Szybki wrzut myśli do GTD lub przegląd skrzynki
   session, s     [id_lub_slug]         Start sesji roboczej (kopiuje prompt, otwiera Claude/Aider/Pi)
   done, d        <id_lub_slug> [notka] Oznaczenie zadania lub projektu jako zakończone
-  projects, p                          Spis aktywnych projektów, repozytoriów i notatek
+  projects, p    [filtr]               Spis aktywnych projektów, repozytoriów i notatek
   status, st                           Diagnostyka usług lokalnych i zdalnego silnika GTD
   doctor                               Kompleksowa diagnostyka systemu, portów i sieci
   secrets, sec   [status|get|set|ensure] Sekrety instalacji (na hoście lokalnie, ze stacji przez SSH)
   support        [grant|revoke]        Dostęp wsparcia — jeszcze niezaimplementowany (roadmapa 5.8b)
-  journal, j     [copy|view|raw] [dat] Autonomiczny dziennik dnia i telemetria pracy
-  docs                                 Otwórz dokumentację VitePress
+  journal, j     [gen|view|raw|copy] [dat] Autonomiczny dziennik dnia i telemetria pracy
+  docs           [--private|-p]        Otwórz dokumentację klienta VitePress (lub prywatną)
+  ops                                  Otwórz prywatny portal Brain Ops VitePress (roadmapa, flota)
   network, net                         Historia stron WWW i telemetria sieciowa
   upgrade                              Aktualizacja systemu — jeszcze niezaimplementowana (plan: Roadmap 5.9)
 
@@ -101,7 +102,11 @@ func main() {
 		}
 
 	case "projects", "p":
-		if err := runProjects(); err != nil {
+		filter := ""
+		if len(args) > 0 {
+			filter = strings.Join(args, " ")
+		}
+		if err := runProjects(filter); err != nil {
 			os.Exit(1)
 		}
 
@@ -143,20 +148,23 @@ func main() {
 		}
 
 	case "journal", "j":
-		sub := "prompt"
-		dateStr := ""
-		if len(args) > 0 {
-			sub = args[0]
-		}
-		if len(args) > 1 {
-			dateStr = args[1]
-		}
-		if err := runJournal(sub, dateStr); err != nil {
+		if err := runJournal(args); err != nil {
 			os.Exit(1)
 		}
 
 	case "docs":
-		if err := runDocs(); err != nil {
+		isPrivate := false
+		for _, a := range args {
+			if a == "--private" || a == "-p" {
+				isPrivate = true
+			}
+		}
+		if err := runDocs(isPrivate); err != nil {
+			os.Exit(1)
+		}
+
+	case "ops", "doc":
+		if err := runDocs(true); err != nil {
 			os.Exit(1)
 		}
 
