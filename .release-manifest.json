@@ -1,0 +1,132 @@
+{
+  "target": "cli",
+  "repo": "gustawdaniel/brain-cli",
+  "monorepo_sha": "f242b6f246ab848f7d7370e38f5c5fac6057effc",
+  "monorepo_tag": "v2026.11.14",
+  "monorepo_ref": "v2026.11.14",
+  "timestamp": "2026-11-29T08:25:34.227915+00:00",
+  "files_count": 24,
+  "total_size_bytes": 96188,
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "size": 3472,
+      "sha256": "87276933ba4ab61edc16a2c701dbc396a2436e883a5e5b590ef9dfa7886004e3"
+    },
+    {
+      "path": "CLAUDE.md",
+      "size": 11,
+      "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "size": 1794,
+      "sha256": "e5bb671e2c220f3409dd82c30f49255eba3d1596142011e1adc5d23ec083d350"
+    },
+    {
+      "path": "LICENSE",
+      "size": 3077,
+      "sha256": "77e22acd975dbe5dc5c3b48d6bd84d0262971c139463e1f848203e67d8e86b1f"
+    },
+    {
+      "path": "SECURITY.md",
+      "size": 861,
+      "sha256": "1f5d5b6fc6e469ef70ad958767e44284b8520ac8ad4e34c151b34e1557d756e1"
+    },
+    {
+      "path": "client.go",
+      "size": 3782,
+      "sha256": "854ae8c0d1f94542fa0fb5477fcc052dfe7fbe6480a7b239c51599fd5f75da10"
+    },
+    {
+      "path": "config.go",
+      "size": 3501,
+      "sha256": "8bafac75026c95413f6a82a7dfda5b403420b13f007fd3a166edf8b87e36d76d"
+    },
+    {
+      "path": "done.go",
+      "size": 3235,
+      "sha256": "9a88de92b1aec377f11077495a2959e2eaae6fd7914035dfe94f3d23bee157dc"
+    },
+    {
+      "path": "go.mod",
+      "size": 89,
+      "sha256": "3e7d538e5437d8f33aa3f00488210a38c1be3ccbffde07306f1c95d9d2262543"
+    },
+    {
+      "path": "go.sum",
+      "size": 360,
+      "sha256": "e42794fa9b56301ad073de55cac1dea683b320ed951454d8709ffc7156088dd2"
+    },
+    {
+      "path": "inbox.go",
+      "size": 4875,
+      "sha256": "0f754ff17530e94b104c0621ae5edd41127914fc67afba213c5a1318b66ce83e"
+    },
+    {
+      "path": "infra_render.go",
+      "size": 11514,
+      "sha256": "20b20b87febad75e70b4335ae6e7a576573d61303ec65d432f41a2831a74ce96"
+    },
+    {
+      "path": "infra_site.go",
+      "size": 5136,
+      "sha256": "708c25bb7143fd089c604fe6fc0adaf6114d0c73dfee066aa689b8f7d344de88"
+    },
+    {
+      "path": "infra_sources.go",
+      "size": 2083,
+      "sha256": "dfbaa408094a625b498780a12981178ebf3f2b54e131d968570e8772609f56a9"
+    },
+    {
+      "path": "infra_sshinstall.go",
+      "size": 1177,
+      "sha256": "b41a80cd9e2fe17f7b8efb8fba88051582eb1711a06f5ccd1e0b7db7fcbcd209"
+    },
+    {
+      "path": "main.go",
+      "size": 7166,
+      "sha256": "1387d2a0a463b8d74db64a11e85b24bfcfd2ff14f99fd9a37eb83221fb3f1117"
+    },
+    {
+      "path": "misc.go",
+      "size": 1756,
+      "sha256": "988eeac07e79688af726e7c34d9241bd416eb1302fc8ba99c0052ac7b11aa619"
+    },
+    {
+      "path": "projects.go",
+      "size": 5232,
+      "sha256": "5c471fc0507f9f6f834e06600a22434516e5177089caf7be5d8c4928d75b32ce"
+    },
+    {
+      "path": "secrets.go",
+      "size": 9296,
+      "sha256": "df48d1d844151a579c2de915281b802d1ffea9b32f4f40d4e73ee824f46959e0"
+    },
+    {
+      "path": "secrets_test.go",
+      "size": 2023,
+      "sha256": "15609cc9709272caa88bf0d97526477238c114e7868c66d0909acc911830e72b"
+    },
+    {
+      "path": "session.go",
+      "size": 9206,
+      "sha256": "3628683ab402f77d00c502c10b441a98d523508a01bb3fbcff64df9f21de5cc1"
+    },
+    {
+      "path": "status.go",
+      "size": 7150,
+      "sha256": "8d9798c23103feb051e9b4a9fcb6cee0ea2415b42f3a56c4212673537ee6424e"
+    },
+    {
+      "path": "tasks.go",
+      "size": 8240,
+      "sha256": "6f4bbf84ab4221a8663214188e1f80e4481a784e85fba63e93ce767ed3dcbfa7"
+    },
+    {
+      "path": "upgrade.go",
+      "size": 1152,
+      "sha256": "3664d882b92b7ea55ed8789f691bc3f0f4be603b173ce4ad586cce19475e74a0"
+    }
+  ]
+}
