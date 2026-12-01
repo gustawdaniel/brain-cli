@@ -23,26 +23,42 @@ func runStatus() error {
 	fmt.Printf("\n%s🩺 STAN USŁUG BRAIN OS (%s):%s\n\n", CBold, osName, CReset)
 
 	if runtime.GOOS == "darwin" {
-		services := []ServiceCheck{
-			{"com.brain.window-tracker", "macOS Focus & Window Tracker"},
-			{"com.brain.keylogger", "Rust Keylogger (CGEventTap + SQLite)"},
-			{"com.brain.keystroke-forwarder", "Keystroke OTLP Forwarder (SigNoz/ClickHouse)"},
-			{"com.brain.beszel-agent", "Beszel Hardware Telemetry Agent (:4560)"},
-			{"com.brain.llm-agent-watcher", "LLM Agent Transcript Watcher (Postgres)"},
-			{"com.brain.llm-extension-logger", "Browser Extension Diagnostic Logger (:3040)"},
-			{"com.brain.browser-sync", "Browser History ClickHouse Sync"},
+		type MacServiceCheck struct {
+			Candidates []string
+			Display    string
+			Desc       string
+		}
+
+		services := []MacServiceCheck{
+			{[]string{"sh.brew.keylogger", "dev.hyperself.keylogger", "com.brain.keylogger"}, "keylogger", "Rust Keylogger (CGEventTap + SQLite)"},
+			{[]string{"sh.brew.keystroke-forwarder", "dev.hyperself.keystroke-forwarder", "com.brain.keystroke-forwarder"}, "keystroke-forwarder", "Keystroke OTLP Forwarder (SigNoz/ClickHouse)"},
+			{[]string{"sh.brew.window-tracker", "dev.hyperself.window-tracker", "com.brain.window-tracker"}, "window-tracker", "macOS Focus & Window Tracker"},
+			{[]string{"sh.brew.browser-sync", "dev.hyperself.browser-sync", "com.brain.browser-sync"}, "browser-sync", "Browser History ClickHouse Sync"},
+			{[]string{"sh.brew.atuin-forwarder", "dev.hyperself.atuin-forwarder", "com.brain.atuin-forwarder"}, "atuin-forwarder", "Shell History OTLP Forwarder"},
+			{[]string{"dev.hyperself.llm-agent-watcher", "com.brain.llm-agent-watcher"}, "llm-agent-watcher", "LLM Agent Transcript Watcher (Postgres)"},
+			{[]string{"dev.hyperself.llm-extension-logger", "com.brain.llm-extension-logger"}, "llm-extension-logger", "Browser Extension Diagnostic Logger (:3040)"},
+			{[]string{"com.daniel.beszel-agent", "com.brain.beszel-agent", "dev.hyperself.beszel-agent"}, "beszel-agent", "Beszel Hardware Telemetry Agent (:4560)"},
 		}
 
 		outBytes, _ := exec.Command("launchctl", "list").Output()
 		outStr := string(outBytes)
 
 		for _, s := range services {
-			isActive := strings.Contains(outStr, s.ID)
+			activeID := ""
+			for _, cand := range s.Candidates {
+				if strings.Contains(outStr, cand) {
+					activeID = cand
+					break
+				}
+			}
 			badge := fmt.Sprintf("%s● AKTYWNY%s", CGreen, CReset)
-			if !isActive {
+			label := s.Display
+			if activeID != "" {
+				label = activeID
+			} else {
 				badge = fmt.Sprintf("%s○ NIEAKTYWNY%s", CRed, CReset)
 			}
-			fmt.Printf("  %-20s %s%-32s%s — %s\n", badge, CBold, s.ID, CReset, s.Desc)
+			fmt.Printf("  %-20s %s%-34s%s — %s\n", badge, CBold, label, CReset, s.Desc)
 		}
 
 		// Stare etykiety z instalacji sprzed zmiany nazw (com.daniel.*) — jeśli
@@ -55,7 +71,7 @@ func runStatus() error {
 			}
 		}
 		if len(found) > 0 {
-			fmt.Printf("\n%s⚠️  Stare etykiety launchd (sprzed zmiany na com.brain.*): %s%s\n", CYellow, strings.Join(found, ", "), CReset)
+			fmt.Printf("\n%s⚠️  Stare etykiety launchd (sprzed zmiany na hyperself.dev): %s%s\n", CYellow, strings.Join(found, ", "), CReset)
 			for _, id := range found {
 				fmt.Printf("    launchctl bootout gui/$(id -u)/%s\n", id)
 			}

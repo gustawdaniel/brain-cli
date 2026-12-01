@@ -285,13 +285,3 @@ func runSecretsRemote(action, key string) error {
 	}
 	return nil
 }
-
-func runSupport(subcmd string, hours int) error {
-	if subcmd != "grant" && subcmd != "revoke" {
-		fmt.Printf("Użycie: brain support grant [--hours 2] | brain support revoke\n")
-		return nil
-	}
-	// Sesje serwisowe (grant/revoke + rejestr) to ClickUp 5.8a/5.8b — jeszcze nie ma.
-	fmt.Printf("%sbrain support %s: jeszcze niezaimplementowane (roadmapa 5.8b).%s\n", CYellow, subcmd, CReset)
-	return nil
-}

@@ -26,7 +26,7 @@ Główne polecenia użytkownika:
   status, st                           Diagnostyka usług lokalnych i zdalnego silnika GTD
   doctor                               Kompleksowa diagnostyka systemu, portów i sieci
   secrets, sec   [status|get|set|ensure] Sekrety instalacji (na hoście lokalnie, ze stacji przez SSH)
-  support        [grant|revoke]        Dostęp wsparcia — jeszcze niezaimplementowany (roadmapa 5.8b)
+  support        [wiadomość|chat|login|logout] Interaktywny terminal wsparcia Hyperself (support.hyperself.dev)
   journal, j     [gen|view|raw|copy] [dat] Autonomiczny dziennik dnia i telemetria pracy
   docs           [--private|-p]        Otwórz dokumentację klienta VitePress (lub prywatną)
   ops                                  Otwórz prywatny portal Brain Ops VitePress (roadmapa, flota)
@@ -135,15 +135,8 @@ func main() {
 		}
 
 	case "support":
-		sub := "grant"
-		hours := 2
-		if len(args) > 0 {
-			sub = args[0]
-		}
-		if len(args) > 1 {
-			hours, _ = strconv.Atoi(args[1])
-		}
-		if err := runSupport(sub, hours); err != nil {
+		if err := runSupport(args); err != nil {
+			fmt.Fprintf(os.Stderr, "brain support: %v\n", err)
 			os.Exit(1)
 		}
 

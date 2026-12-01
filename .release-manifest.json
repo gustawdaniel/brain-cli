@@ -1,12 +1,12 @@
 {
   "target": "cli",
   "repo": "gustawdaniel/brain-cli",
-  "monorepo_sha": "ec6ed2868ae21807a02cbfa4caf8e3050d6ae2cd",
-  "monorepo_tag": "v2026.11.15",
-  "monorepo_ref": "v2026.11.15",
-  "timestamp": "2026-11-29T09:11:21.680969+00:00",
-  "files_count": 25,
-  "total_size_bytes": 104812,
+  "monorepo_sha": "6cf7f7bc15df7f582d9591c08100f84c4e964989",
+  "monorepo_tag": "v2026.12.2",
+  "monorepo_ref": "v2026.12.2",
+  "timestamp": "2026-12-01T12:24:00.103430+00:00",
+  "files_count": 26,
+  "total_size_bytes": 120849,
   "files": [
     {
       "path": "AGENTS.md",
@@ -85,8 +85,8 @@
     },
     {
       "path": "main.go",
-      "size": 7451,
-      "sha256": "0dff98368a5c3aae1048abca2a7e4f81b13a7062d771ac82c342233e360c5988"
+      "size": 7376,
+      "sha256": "5e9dd38be4003665d3c98d020ed3c582df4c28929238a1366db8332fffa67d48"
     },
     {
       "path": "misc.go",
@@ -100,8 +100,8 @@
     },
     {
       "path": "secrets.go",
-      "size": 9598,
-      "sha256": "d4a6b408476fc60147d13d741eca7dd12136be74d018ce8c15fee64b6b38551b"
+      "size": 9194,
+      "sha256": "dc5e0fc48a5812b535ab0753b45a4329e23df5c14e255d04b53dbf21da9cab90"
     },
     {
       "path": "secrets_test.go",
@@ -115,8 +115,13 @@
     },
     {
       "path": "status.go",
-      "size": 7150,
-      "sha256": "8d9798c23103feb051e9b4a9fcb6cee0ea2415b42f3a56c4212673537ee6424e"
+      "size": 8126,
+      "sha256": "5637af53eadcddae97529e22092c2752197879da64cb0c519e9938d95d148acb"
+    },
+    {
+      "path": "support.go",
+      "size": 15540,
+      "sha256": "bec9d003e419f957edf675c353efa92a72c652472e806737f0cb7e20c7775877"
     },
     {
       "path": "tasks.go",
