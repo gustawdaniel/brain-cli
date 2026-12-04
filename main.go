@@ -18,7 +18,7 @@ Użycie:
   brain <polecenie> [argumenty]
 
 Główne polecenia użytkownika:
-  tasks, t       [filtr] [--all]       Żywa kolejka zadań ClickUp / GTD
+  tasks, t       [filtr] [--tag T]     Decyzje, odbiór wyników AI, kolejka (--all: całość)
   inbox, in      [tekst...]            Szybki wrzut myśli do GTD lub przegląd skrzynki
   session, s     [id_lub_slug]         Start sesji roboczej (kopiuje prompt, otwiera Claude/Aider/Pi)
   done, d        <id_lub_slug> [notka] Oznaczenie zadania lub projektu jako zakończone
@@ -54,15 +54,22 @@ func main() {
 	switch cmd {
 	case "tasks", "t":
 		showAll := false
+		tag := ""
 		var filterParts []string
-		for _, a := range args {
+		for i := 0; i < len(args); i++ {
+			a := args[i]
 			if a == "--all" || a == "-a" {
 				showAll = true
+			} else if (a == "--tag" || a == "-t") && i+1 < len(args) {
+				tag = args[i+1]
+				i++
+			} else if strings.HasPrefix(a, "--tag=") {
+				tag = strings.TrimPrefix(a, "--tag=")
 			} else if !strings.HasPrefix(a, "-") {
 				filterParts = append(filterParts, a)
 			}
 		}
-		if err := runTasks(strings.Join(filterParts, " "), showAll); err != nil {
+		if err := runTasks(strings.Join(filterParts, " "), tag, showAll); err != nil {
 			os.Exit(1)
 		}
 

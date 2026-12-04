@@ -14,20 +14,31 @@ type TasksResponse struct {
 	UrgentToday  []TaskItem `json:"urgent_today"`
 	AIActionable []TaskItem `json:"ai_actionable"`
 	NoDueDate    []TaskItem `json:"no_due_date"`
+	ToDecide     []TaskItem `json:"to_decide"`
+	ToReview     []TaskItem `json:"to_review"`
+	MyWorkToday  []TaskItem `json:"my_work_today"`
+	MyWorkMin    int        `json:"my_work_minutes"`
+	MyWorkNoEst  int        `json:"my_work_unestimated"`
+	CapacityMin  int        `json:"capacity_minutes"`
+	Inbox        []TaskItem `json:"inbox"`
+	WaitingDue   []TaskItem `json:"waiting_due"`
+	AIInProgress []TaskItem `json:"ai_in_progress"`
 }
 
 type TaskItem struct {
-	ID         string   `json:"id"`
-	Name       string   `json:"name"`
-	List       string   `json:"list"`
-	DueDate    *float64 `json:"due_date"`
-	DueDateStr string   `json:"due_date_str"`
-	URL        string   `json:"url"`
-	Tags       []string `json:"tags"`
-	IsDeferred bool     `json:"is_deferred"`
+	ID          string   `json:"id"`
+	Name        string   `json:"name"`
+	List        string   `json:"list"`
+	DueDate     *float64 `json:"due_date"`
+	DueDateStr  string   `json:"due_date_str"`
+	URL         string   `json:"url"`
+	Tags        []string `json:"tags"`
+	Status      string   `json:"status"`
+	IsDeferred  bool     `json:"is_deferred"`
+	EstimateMin *int     `json:"time_estimate_min"`
 }
 
-func runTasks(filter string, showAll bool) error {
+func runTasks(filter, tag string, showAll bool) error {
 	fmt.Printf("\n%s%s📋 BRAIN TASKS — ŻYWA KOLEJKA GTD (CLICKUP & TELEFON)%s\n\n", CBold, CCyan, CReset)
 
 	allParam := "false"
@@ -50,6 +61,9 @@ func runTasks(filter string, showAll bool) error {
 	}
 
 	filterItem := func(t TaskItem) bool {
+		if tag != "" && !hasTag(t, tag) {
+			return false
+		}
 		if filter == "" {
 			return true
 		}
@@ -59,42 +73,130 @@ func runTasks(filter string, showAll bool) error {
 			strings.Contains(strings.ToLower(t.ID), fl)
 	}
 
-	nowTs := float64(time.Now().Unix())
-	var recentUrgent []TaskItem
-	olderUrgentCount := 0
-
-	for _, t := range res.UrgentToday {
-		if !filterItem(t) {
-			continue
-		}
-		if t.DueDate != nil && (nowTs-*t.DueDate) < 7*86400 {
-			recentUrgent = append(recentUrgent, t)
-		} else {
-			olderUrgentCount++
-		}
-	}
-
 	seenIDs := make(map[string]bool)
 
-	// 1. Urgent & Today
-	if len(recentUrgent) > 0 {
-		fmt.Printf("%s%s🔴 PILNE & NA DZIŚ (%d):%s\n", CBold, CRed, len(recentUrgent), CReset)
-		for _, t := range recentUrgent {
+	// 0. Daily AI loop block: decisions the AI waits for, then AI results to accept.
+	printLoopSection := func(title, color, empty string, items []TaskItem) {
+		var shown []TaskItem
+		for _, t := range items {
+			if filterItem(t) {
+				shown = append(shown, t)
+			}
+		}
+		if len(shown) == 0 {
+			fmt.Printf("%s✓ %s%s\n\n", CDim, empty, CReset)
+			return
+		}
+		fmt.Printf("%s%s%s (%d):%s\n", CBold, color, title, len(shown), CReset)
+		for _, t := range shown {
 			seenIDs[t.ID] = true
-			due := fmt.Sprintf("%s[Termin: %s]%s", CRed, t.DueDateStr, CReset)
-			listBadge := fmt.Sprintf("%s#%s%s", CCyan, t.List, CReset)
-			tid := fmt.Sprintf("%s#%s%s", CBold, t.ID, CReset)
-			fmt.Printf("  • %s %s%s%s %s %s\n", tid, CBold, t.Name, CReset, listBadge, due)
+			due := ""
+			if t.DueDateStr != "" {
+				due = fmt.Sprintf(" %s[Termin: %s]%s", CDim, t.DueDateStr, CReset)
+			}
+			fmt.Printf("  • %s#%s%s %s%s%s %s#%s%s%s\n", CBold, t.ID, CReset, CBold, t.Name, CReset, CCyan, t.List, CReset, due)
 			fmt.Printf("    🔗 %s%s%s\n", CDim, t.URL, CReset)
 		}
 		fmt.Println()
-	} else if len(res.UrgentToday) == 0 {
-		fmt.Printf("%s✓ Brak pilnych zadań z twardym terminem na dziś.%s\n\n", CGreen, CReset)
+	}
+	// Task flow (doc/gtd/2026-12-04-flow-zadan.md), always in this order.
+	printLoopSection("❓ DO DECYZJI (needs decision)", CYellow, "Brak decyzji do podjęcia.", res.ToDecide)
+	printLoopSection("📥 DO ODBIORU (in review)", CCyan, "Nic nie czeka na odbiór.", res.ToReview)
+
+	// 3. Own work due today; tasks overdue by more than a week collapse into a count.
+	nowTs := float64(time.Now().Unix())
+	var work []TaskItem
+	olderOverdue := 0
+	for _, t := range res.MyWorkToday {
+		if seenIDs[t.ID] || !filterItem(t) {
+			continue
+		}
+		if !showAll && t.DueDate != nil && (nowTs-*t.DueDate) > 7*86400 {
+			olderOverdue++
+			continue
+		}
+		work = append(work, t)
+	}
+	if len(work) == 0 {
+		fmt.Printf("%s✓ Brak twojej roboty z terminem na dziś.%s\n", CGreen, CReset)
+	} else {
+		// Load counts only what is shown (tasks overdue by more than a week are collapsed above).
+		minutes, unestimated := 0, 0
+		for _, t := range work {
+			if t.EstimateMin != nil && *t.EstimateMin > 0 {
+				minutes += *t.EstimateMin
+			} else {
+				unestimated++
+			}
+		}
+		load := fmt.Sprintf("%dh%02dm / pojemność %dh", minutes/60, minutes%60, res.CapacityMin/60)
+		if unestimated > 0 {
+			load += fmt.Sprintf(", %d bez estymaty", unestimated)
+		}
+		color := CGreen
+		if minutes > res.CapacityMin {
+			color = CRed
+		}
+		fmt.Printf("%s%s🔨 TWOJA ROBOTA DZIŚ (%d) %s[%s]%s\n", CBold, CRed, len(work), color, load, CReset)
+		for _, t := range work {
+			seenIDs[t.ID] = true
+			est := ""
+			if t.EstimateMin != nil && *t.EstimateMin > 0 && !strings.Contains(t.Name, fmt.Sprintf("%d min", *t.EstimateMin)) {
+				est = fmt.Sprintf(" %s· %d min%s", CDim, *t.EstimateMin, CReset)
+			}
+			due := fmt.Sprintf("%s[Termin: %s]%s", CRed, t.DueDateStr, CReset)
+			fmt.Printf("  • %s#%s%s %s%s%s%s %s#%s%s %s\n", CBold, t.ID, CReset, CBold, t.Name, CReset, est, CCyan, t.List, CReset, due)
+			fmt.Printf("    🔗 %s%s%s\n", CDim, t.URL, CReset)
+		}
+	}
+	if olderOverdue > 0 {
+		fmt.Printf("  %s⚠️  %d zadań przeterminowanych o ponad tydzień (brain tasks --all)%s\n", CDim, olderOverdue, CReset)
+	}
+	fmt.Println()
+
+	// 4. Intake list: new items to recognise (AI proposals for them sit in "in review").
+	var inbox []TaskItem
+	for _, t := range res.Inbox {
+		if !seenIDs[t.ID] && filterItem(t) {
+			inbox = append(inbox, t)
+			seenIDs[t.ID] = true
+		}
+	}
+	if len(inbox) > 0 {
+		fmt.Printf("%s%s🗂️  INBOX DO ROZPOZNANIA (%d):%s\n", CBold, CMagenta, len(inbox), CReset)
+		limit := 5
+		if showAll || len(inbox) < limit {
+			limit = len(inbox)
+		}
+		for _, t := range inbox[:limit] {
+			fmt.Printf("  • %s#%s%s %s\n", CBold, t.ID, CReset, t.Name)
+		}
+		if len(inbox) > limit {
+			fmt.Printf("    %s... i %d kolejnych (brain tasks --all)%s\n", CDim, len(inbox)-limit, CReset)
+		}
+		fmt.Println()
 	}
 
-	if olderUrgentCount > 0 && !showAll {
-		fmt.Printf("  %s⚠️  %d starszych przeterminowanych zadań z przeszłości (użyj 'brain tasks --all' aby przejrzeć)%s\n\n", CDim, olderUrgentCount, CReset)
+	printFlowSection := func(title, color string, items []TaskItem) {
+		var shown []TaskItem
+		for _, t := range items {
+			if !seenIDs[t.ID] && filterItem(t) {
+				shown = append(shown, t)
+				seenIDs[t.ID] = true
+			}
+		}
+		if len(shown) == 0 {
+			return
+		}
+		fmt.Printf("%s%s%s (%d):%s\n", CBold, color, title, len(shown), CReset)
+		for _, t := range shown {
+			fmt.Printf("  • %s#%s%s %s %s#%s%s\n", CBold, t.ID, CReset, t.Name, CCyan, t.List, CReset)
+			fmt.Printf("    🔗 %s%s%s\n", CDim, t.URL, CReset)
+		}
+		fmt.Println()
 	}
+	printFlowSection("⏳ CZEKAM NA — PRZYPOMNIENIE DZIŚ", CYellow, res.WaitingDue)
+	printFlowSection("🤖 AI W TOKU", CDim, res.AIInProgress)
 
 	// 2. Next Actions
 	referenceLists := map[string]bool{"Courses": true, "Książki": true, "Tech": true, "Science": true}
@@ -262,4 +364,13 @@ func runTasks(filter string, showAll bool) error {
 	fmt.Printf("  %sKokpit WWW: %s/journal%s\n\n", CDim, cfg.BrainURL, CReset)
 
 	return nil
+}
+
+func hasTag(t TaskItem, tag string) bool {
+	for _, x := range t.Tags {
+		if strings.EqualFold(x, tag) {
+			return true
+		}
+	}
+	return false
 }

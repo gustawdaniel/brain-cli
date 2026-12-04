@@ -1,12 +1,12 @@
 {
   "target": "cli",
   "repo": "gustawdaniel/brain-cli",
-  "monorepo_sha": "6cf7f7bc15df7f582d9591c08100f84c4e964989",
-  "monorepo_tag": "v2026.12.2",
-  "monorepo_ref": "v2026.12.2",
-  "timestamp": "2026-12-01T12:24:00.103430+00:00",
+  "monorepo_sha": "fbb74371c1a943b46ab4f107749db1a7a773ba52",
+  "monorepo_tag": "v2026.12.4",
+  "monorepo_ref": "v2026.12.4",
+  "timestamp": "2026-12-04T18:17:30.676572+00:00",
   "files_count": 26,
-  "total_size_bytes": 120849,
+  "total_size_bytes": 125535,
   "files": [
     {
       "path": "AGENTS.md",
@@ -35,8 +35,8 @@
     },
     {
       "path": "client.go",
-      "size": 3782,
-      "sha256": "854ae8c0d1f94542fa0fb5477fcc052dfe7fbe6480a7b239c51599fd5f75da10"
+      "size": 4006,
+      "sha256": "0a3dfbd44dfc50259741ec78242d0407c9dd64b5a93f4433141ae68285ed0c7a"
     },
     {
       "path": "config.go",
@@ -65,13 +65,13 @@
     },
     {
       "path": "infra_render.go",
-      "size": 11751,
-      "sha256": "d42f5adde83a2a3a2fbc15c09a513854ce71f8bfe382ed999686644659175bd3"
+      "size": 11913,
+      "sha256": "1a86439a412748f24b1b9869777b8ffc2f9e2668fdf1c23dd10a866e26103e93"
     },
     {
       "path": "infra_site.go",
-      "size": 5166,
-      "sha256": "e7582cb6bd1cb28dc91f60268dc62b3104237bd5542fa19456cd2f3504659713"
+      "size": 5439,
+      "sha256": "623e7993d1675e9948f3f1edec3e7635335b0442f212123f69ef2fb2ae81665f"
     },
     {
       "path": "infra_sources.go",
@@ -85,8 +85,8 @@
     },
     {
       "path": "main.go",
-      "size": 7376,
-      "sha256": "5e9dd38be4003665d3c98d020ed3c582df4c28929238a1366db8332fffa67d48"
+      "size": 7617,
+      "sha256": "e3b195786540cc4e8984a158c8b421a9cfe74ee5b5555346b85b210785a4bdf3"
     },
     {
       "path": "misc.go",
@@ -125,8 +125,8 @@
     },
     {
       "path": "tasks.go",
-      "size": 8240,
-      "sha256": "6f4bbf84ab4221a8663214188e1f80e4481a784e85fba63e93ce767ed3dcbfa7"
+      "size": 12026,
+      "sha256": "720def8ae7c318326210116ac2be4a5f1abb5615d40e75b38484722aa4a826f8"
     },
     {
       "path": "upgrade.go",

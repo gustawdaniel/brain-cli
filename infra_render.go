@@ -45,6 +45,10 @@ func renderSite(root string, s *Site) (string, error) {
 	}
 
 	for _, name := range s.InstanceNames() {
+		if s.Instances[name].Unmanaged {
+			fmt.Fprintf(os.Stderr, "brain render: %s pominięta (unmanaged: brak szablonu w infra/instances/)\n", name)
+			continue
+		}
 		def, err := loadInstanceDef(root, name)
 		if err != nil {
 			return "", fmt.Errorf("instance %s: %w", name, err)

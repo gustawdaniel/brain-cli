@@ -54,6 +54,10 @@ type SiteInstance struct {
 	Memory  string            `yaml:"memory"`
 	Volumes map[string]string `yaml:"volumes"` // volume name → size
 	Env     map[string]string `yaml:"env"`     // non-secret settings for the instance's services
+	// Unmanaged: instancja istnieje na hoście, ale nie ma szablonu w infra/instances/
+	// (np. przeniesiona ręcznie z poprzedniego hosta). Render jej nie generuje; jej IP
+	// służy tylko trasom w innych instancjach i wpisom ssh_config.
+	Unmanaged bool `yaml:"unmanaged"`
 }
 
 // InstanceDef is infra/instances/<name>/instance.yaml.

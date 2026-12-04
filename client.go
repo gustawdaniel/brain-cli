@@ -62,23 +62,27 @@ func getReachableURL() string {
 }
 
 func fetchAPI(path string, method string, reqBody any, target any) error {
-	var bodyReader io.Reader
+	var body []byte
 	if reqBody != nil {
 		b, err := json.Marshal(reqBody)
 		if err != nil {
 			return err
 		}
-		bodyReader = bytes.NewReader(b)
+		body = b
 	}
 
 	ensureTailscale()
 
-	var lastErr error
+	var errs []string
 	for _, base := range cfg.Candidates {
 		fullURL := fmt.Sprintf("%s%s", base, path)
+		var bodyReader io.Reader
+		if body != nil {
+			bodyReader = bytes.NewReader(body)
+		}
 		req, err := http.NewRequest(method, fullURL, bodyReader)
 		if err != nil {
-			lastErr = err
+			errs = append(errs, fmt.Sprintf("%s: %v", base, err))
 			continue
 		}
 		req.Header.Set("User-Agent", "BrainCLI/2.0 (Go)")
@@ -90,13 +94,13 @@ func fetchAPI(path string, method string, reqBody any, target any) error {
 
 		resp, err := httpClient.Do(req)
 		if err != nil {
-			lastErr = err
+			errs = append(errs, fmt.Sprintf("%s: %v", base, err))
 			continue
 		}
 		defer resp.Body.Close()
 
 		if resp.StatusCode >= 400 {
-			lastErr = fmt.Errorf("HTTP %d from %s", resp.StatusCode, fullURL)
+			errs = append(errs, fmt.Sprintf("%s: HTTP %d", base, resp.StatusCode))
 			continue
 		}
 
@@ -115,8 +119,8 @@ func fetchAPI(path string, method string, reqBody any, target any) error {
 		}
 		return nil
 	}
-	if lastErr != nil {
-		return lastErr
+	if len(errs) > 0 {
+		return fmt.Errorf("żaden endpoint Brain OS nie odpowiedział:\n  %s", strings.Join(errs, "\n  "))
 	}
 	return fmt.Errorf("could not reach any Brain OS endpoint")
 }
